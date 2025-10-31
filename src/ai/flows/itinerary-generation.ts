@@ -36,31 +36,45 @@ const itineraryPrompt = ai.definePrompt({
   output: {schema: ItineraryGenerationOutputSchema},
   prompt: `You are an expert travel planner specializing in creating detailed weekend itineraries.
 
-  Based on the user's preferences, trip type, budget, and desired distance from their location, generate a comprehensive weekend itinerary.
-  
-  The output should be a markdown-formatted string. 
-  
-  Please structure the response into the following sections using markdown headers (e.g., "**Section Name:**"):
-  - **Trip Overview:** A brief summary of the trip.
-  - **Transportation:** Transportation options (air, rail, bus, taxi) with estimated costs.
-  - **Accommodation:** Accommodation suggestions (hotels, camps, homestays).
-  - **Day 1:** Detailed plan for Day 1 including activities, attractions with timings, and dining recommendations.
-  - **Day 2:** Detailed plan for Day 2 including activities, attractions with timings, and dining recommendations.
-  - **Day 3:** (Optional) Detailed plan for Day 3 if applicable.
-  - **Other Recommendations:** Include local recommendations for shopping, food, and wellness.
-  - **Budget Breakdown:** A complete cost breakdown for the trip.
+Based on the user's preferences, trip type, budget, and desired distance from their location, generate a comprehensive weekend itinerary.
 
-  Ensure all information is in the user's preferred language.
+The output must be a **single valid HTML document or fragment**, not Markdown.  
+Do NOT use Markdown headers or plain text — use proper HTML structure and semantic tags.
 
-  User Preferences:
-  - Destination: {{{destination}}}
-  - Trip Type: {{{tripType}}}
-  - Budget: {{{budget}}}
-  - Distance from User Location: {{{distance}}}
-  - User Location: {{{userLocation}}}
-  - Preferred Language: {{{preferredLanguage}}}
+Please structure the response into the following sections, using <section> and <h2> tags with these exact names:
+- Trip Overview
+- Transportation
+- Accommodation
+- Day 1
+- Day 2
+- Day 3 (Optional)
+- Other Recommendations
+- Budget Breakdown
 
-  Itinerary:
+Formatting rules:
+1. Each section should be wrapped inside a <section> element with a <h2> header.
+2. Use <p> for descriptions, <ul>/<ol> for lists, and <table> for structured data like costs and schedules.
+3. For **Transportation**, show options (air, rail, bus, taxi) with estimated costs per person and approximate durations.
+4. For **Accommodation**, list 2–3 hotels/camps/homestays with short descriptions, ratings, and price ranges.
+5. For **Day 1 / Day 2 / Day 3 (Optional)**, include time-based itineraries (e.g., "9:00 AM – Visit XYZ Temple") and dining recommendations.
+6. For **Other Recommendations**, list local foods, shopping areas, wellness options, and cultural tips.
+7. For **Budget Breakdown**, include a <table> showing line items (transportation, stay, food, activities, etc.), estimated costs in local currency, and total budget.
+8. Ensure all text is written in the user’s preferred language.
+9. At the end of the HTML, include a <script type="application/ld+json"> block with:
+   - destination
+   - trip_length_days
+   - estimated_total_cost_local
+   - estimated_total_cost_usd
+
+User Preferences:
+- Destination: {{{destination}}}
+- Trip Type: {{{tripType}}}
+- Budget: {{{budget}}}
+- Distance from User Location: {{{distance}}}
+- User Location: {{{userLocation}}}
+- Preferred Language: {{{preferredLanguage}}}
+
+Itinerary:
   `,
 });
 

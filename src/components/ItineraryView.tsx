@@ -6,6 +6,8 @@ import { TravelAssistant } from "@/components/itinerary/TravelAssistant";
 import { WeatherWidget } from "@/components/itinerary/WeatherWidget";
 import { BookingSection } from "@/components/itinerary/BookingSection";
 import Image from "next/image";
+import { useRef } from "react";
+import type { TravelAssistantHandle } from "@/components/itinerary/TravelAssistant";
 
 interface ItineraryViewProps {
   destination: Destination;
@@ -14,6 +16,8 @@ interface ItineraryViewProps {
 }
 
 export function ItineraryView({ destination, itinerary, onItineraryChange }: ItineraryViewProps) {
+  const travelAssistantRef = useRef<TravelAssistantHandle>(null);
+
   const imageHints: { [key: string]: string } = {
     mountains: "mountains",
     beach: "beach",
@@ -28,6 +32,10 @@ export function ItineraryView({ destination, itinerary, onItineraryChange }: Iti
     party: "party travel",
   }
   const hint = Object.keys(imageHints).find(key => destination.description.toLowerCase().includes(key)) || 'travel landscape';
+
+  const handleBooking = () => {
+    travelAssistantRef.current?.startConversation("Help me book this trip");
+  };
 
   return (
     <div className="container py-8">
@@ -52,8 +60,9 @@ export function ItineraryView({ destination, itinerary, onItineraryChange }: Iti
         </div>
         <div className="space-y-8">
           <WeatherWidget destination={destination.name} />
-          <BookingSection />
+          <BookingSection onBook={handleBooking} />
           <TravelAssistant 
+            ref={travelAssistantRef}
             currentItinerary={itinerary}
             onItineraryChange={onItineraryChange}
           />
