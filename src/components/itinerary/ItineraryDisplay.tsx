@@ -34,58 +34,29 @@ const sectionKeywords: Record<string, React.ComponentType<{className?: string}>>
 
 const parseItinerary = (itineraryText: string): ItinerarySection[] => {
     const sections: ItinerarySection[] = [];
-    const lines = itineraryText.split('\n');
-    let currentSection: ItinerarySection | null = null;
-    let fallbackContent: string[] = [];
-    let contentBuffer: string[] = [];
+    // Split by markdown headers (e.g., "**Section Name:**")
+    const parts = itineraryText.split(/\s*\*\*(.*?):\*\*\s*/).filter(part => part.trim() !== '');
 
-    const flushContentBuffer = () => {
-        if (contentBuffer.length > 0) {
-            if (currentSection) {
-                currentSection.content.push(contentBuffer.join('\n'));
-            } else {
-                fallbackContent.push(contentBuffer.join('\n'));
-            }
-            contentBuffer = [];
-        }
-    };
-
-    for (const line of lines) {
-        const trimmedLine = line.trim();
-        const match = trimmedLine.match(/^\s*\**(.+?)\**:\s*$/);
-        const headerText = match ? match[1].trim() : null;
-        
-        let foundKeyword: string | null = null;
-        if (headerText) {
-            const lowerHeaderText = headerText.toLowerCase();
-            foundKeyword = Object.keys(sectionKeywords).find(keyword => lowerHeaderText.includes(keyword)) || null;
-        }
-
-        if (headerText && foundKeyword) {
-            flushContentBuffer();
-            if (currentSection) {
-                sections.push(currentSection);
-            }
-            currentSection = {
-                title: headerText.replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
-                icon: sectionKeywords[foundKeyword],
-                content: [],
-            };
-        } else {
-            if(trimmedLine.length > 0) contentBuffer.push(line);
-        }
-    }
-
-    flushContentBuffer();
-    if (currentSection) {
-        sections.push(currentSection);
-    }
-    
-    if (fallbackContent.length > 0 && !sections.find(s => s.title.toLowerCase().includes('overview'))) {
-        sections.unshift({
-            title: 'Trip Overview',
+    if (parts.length < 2) {
+        // Fallback for non-standard format
+        return [{
+            title: 'Trip Itinerary',
             icon: Icons.Briefcase,
-            content: fallbackContent,
+            content: [itineraryText],
+        }];
+    }
+
+    for (let i = 0; i < parts.length; i += 2) {
+        const title = parts[i].trim();
+        const content = parts[i + 1] ? parts[i + 1].trim() : '';
+        
+        const lowerTitle = title.toLowerCase();
+        const foundKeyword = Object.keys(sectionKeywords).find(keyword => lowerTitle.includes(keyword)) || "briefcase";
+        
+        sections.push({
+            title: title.replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
+            icon: sectionKeywords[foundKeyword] || Icons.Briefcase,
+            content: [content],
         });
     }
 
@@ -103,12 +74,14 @@ export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
     const generateHtml = async () => {
         const allHtml: {[key: string]: string} = {};
         for (const section of parsed) {
-            const rawHtml = await marked.parse(section.content.join('\n'));
+            const rawHtml = await marked.parse(section.content.join('\n\n'));
             allHtml[section.title] = rawHtml;
         }
         setHtmlContent(allHtml);
     }
-    generateHtml();
+    if (parsed.length > 0) {
+      generateHtml();
+    }
 
   }, [itinerary]);
 
@@ -148,11 +121,9 @@ export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
                                 dangerouslySetInnerHTML={{ __html: sectionHtml }} 
                             />
                         ) : (
-                            <ul className="space-y-3 list-disc pl-5 text-muted-foreground">
-                                {section.content.map((item, index) => (
-                                    <li key={index} className="prose prose-sm max-w-none prose-p:my-0 prose-ul:my-0">{item}</li>
-                                ))}
-                            </ul>
+                            <div className="flex items-center justify-center p-4">
+                                <Icons.Loader className="w-6 h-6 animate-spin"/>
+                            </div>
                         )}
                     </div>
                 </AccordionContent>
