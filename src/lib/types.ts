@@ -16,3 +16,12 @@ export type ItinerarySection = {
   icon: React.ComponentType<{ className?: string }>;
   content: string[];
 };
+
+export type ItineraryGenerationRequest = {
+    destination: string;
+    tripType: string;
+    budget: string;
+    desiredDistance: string;
+    userLocation: string;
+    preferredLanguage: string;
+}
