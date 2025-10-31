@@ -41,6 +41,10 @@ const DestinationSuggestionOutputSchema = z.object({
       attractions: z
         .array(z.string())
         .describe('A list of attractions at the destination.'),
+      localFood: z.array(z.string()).describe('A list of local food recommendations.'),
+      estimatedCost: z.string().describe('The total estimated cost of the trip.'),
+      temperature: z.string().describe('The average temperature.'),
+      transportType: z.string().describe('The most preferable transport type.'),
     })
   ).describe('A list of suggested destinations based on user preferences.'),
 });
@@ -63,10 +67,10 @@ Budget: {{{budget}}}
 Desired Distance: {{{desiredDistance}}}
 User Location: {{{userLocation}}}
 
-Destinations should be within the specified distance from the user's location and suitable for the given trip type and budget. Include a brief description of each destination and a list of its key attractions.
+Destinations should be within the specified distance from the user's location and suitable for the given trip type and budget. Include a brief description of each destination and a list of its key attractions. Also include local food recommendations, the total estimated cost of the trip, the average temperature, and the most preferable transport type.
 
-Format the output as a JSON object with a 'destinations' array. Each destination object in the array should have 'name', 'description', 'distance', and 'attractions' fields.
-`, // Fully valid and escaped JSON.
+Format the output as a JSON object with a 'destinations' array. Each destination object in the array should have 'name', 'description', 'distance', 'attractions', 'localFood', 'estimatedCost', 'temperature', and 'transportType' fields.
+`,
 });
 
 const destinationSuggestionFlow = ai.defineFlow(
