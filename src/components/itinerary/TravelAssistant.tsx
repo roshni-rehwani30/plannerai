@@ -81,7 +81,7 @@ export const TravelAssistant = forwardRef<TravelAssistantHandle, TravelAssistant
           <div className="flex items-center gap-3">
             <Icons.Bot className="w-8 h-8 text-primary" />
             <div>
-              <CardTitle className="font-headline">Travel Assistant</CardTitle>
+              <CardTitle className="font-headline">Trip Genie Assistant</CardTitle>
               <CardDescription>Need to make a change? Just ask.</CardDescription>
             </div>
           </div>

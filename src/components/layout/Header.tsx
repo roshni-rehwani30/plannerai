@@ -8,7 +8,7 @@ export function Header() {
         <div className="flex gap-2 items-center">
           <Icons.Globe className="h-6 w-6 text-primary" />
           <h1 className="text-2xl font-bold tracking-tight text-primary font-headline">
-            Weekend Getaway AI
+            Trip Genie
           </h1>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-4">

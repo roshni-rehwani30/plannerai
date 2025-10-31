@@ -11,7 +11,7 @@ const alegreya = Alegreya({
 });
 
 export const metadata: Metadata = {
-  title: 'Weekend Getaway AI',
+  title: 'Trip Genie',
   description: 'Plan your perfect weekend getaway with AI',
 };
 
