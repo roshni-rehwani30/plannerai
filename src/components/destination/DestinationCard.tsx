@@ -27,7 +27,12 @@ export function DestinationCard({ destination, onSelect, imageSeed }: Destinatio
     city: "city",
     forest: "forest",
     desert: "desert",
-    historical: "historical site"
+    historical: "historical site",
+    adventure: "adventure travel",
+    relaxation: "relaxation spa",
+    honeymoon: "honeymoon couple",
+    cultural: "cultural festival",
+    party: "party travel",
   }
   const hint = Object.keys(imageHints).find(key => destination.description.toLowerCase().includes(key)) || 'travel';
   

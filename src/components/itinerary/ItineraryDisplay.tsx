@@ -11,6 +11,7 @@ interface ItineraryDisplayProps {
 }
 
 const sectionKeywords: Record<string, React.ComponentType<{className?: string}>> = {
+  "overview": Icons.Briefcase,
   "transportation": Icons.Plane,
   "accommodation": Icons.BedDouble,
   "activities": Icons.MountainSnow,
@@ -29,53 +30,53 @@ const sectionKeywords: Record<string, React.ComponentType<{className?: string}>>
 };
 
 const parseItinerary = (itineraryText: string): ItinerarySection[] => {
-  const sections: ItinerarySection[] = [];
-  const lines = itineraryText.split("\n").filter(line => line.trim() !== "");
-  let currentSection: ItinerarySection | null = null;
+    const sections: ItinerarySection[] = [];
+    const lines = itineraryText.split('\n').filter(line => line.trim() !== '');
+    let currentSection: ItinerarySection | null = null;
+    let otherContent = [];
 
-  lines.forEach(line => {
-    const trimmedLine = line.trim();
-    const lowerLine = trimmedLine.toLowerCase();
-    
-    // Check if the line is a section header (e.g., "**Transportation:**")
-    const match = lowerLine.match(/^\**(.+?)\**:\s*$/);
-    const headerText = match ? match[1] : null;
-
-    let foundKeyword = null;
-    if (headerText) {
-        foundKeyword = Object.keys(sectionKeywords).find(keyword => headerText.includes(keyword));
-    }
-
-
-    if (headerText && foundKeyword) {
-      if (currentSection) {
-        sections.push(currentSection);
-      }
-      currentSection = {
-        title: headerText.replace(/(^\w|\s\w)/g, m => m.toUpperCase()), // Capitalize
-        icon: sectionKeywords[foundKeyword],
-        content: [],
-      };
-    } else if (currentSection) {
-      currentSection.content.push(trimmedLine.replace(/^- /, '')); // Remove leading dashes
-    } else {
-        // If there's content before the first header, create a general section
-        if (!sections.length) {
-            currentSection = {
-                title: 'Trip Overview',
-                icon: Icons.Briefcase,
-                content: [],
-            }
+    for (const line of lines) {
+        const trimmedLine = line.trim();
+        const lowerLine = trimmedLine.toLowerCase();
+        
+        const match = lowerLine.match(/^\**(.+?)\**:\s*$/);
+        const headerText = match ? match[1].trim() : null;
+        
+        let foundKeyword = null;
+        if (headerText) {
+            foundKeyword = Object.keys(sectionKeywords).find(keyword => headerText.includes(keyword));
         }
-        if(currentSection) currentSection.content.push(trimmedLine);
+
+        if (headerText && foundKeyword) {
+            if (currentSection) {
+                sections.push(currentSection);
+            }
+            currentSection = {
+                title: headerText.replace(/(^\w|\s\w)/g, m => m.toUpperCase()),
+                icon: sectionKeywords[foundKeyword],
+                content: [],
+            };
+        } else if (currentSection) {
+            currentSection.content.push(trimmedLine.replace(/^- /, ''));
+        } else {
+            otherContent.push(trimmedLine);
+        }
     }
-  });
 
-  if (currentSection) {
-    sections.push(currentSection);
-  }
+    if (currentSection) {
+        sections.push(currentSection);
+    }
+    
+    // Create a "Trip Overview" if there's content that doesn't fit in other sections
+    if (otherContent.length > 0 && !sections.find(s => s.title.toLowerCase().includes('overview'))) {
+        sections.unshift({
+            title: 'Trip Overview',
+            icon: Icons.Briefcase,
+            content: otherContent,
+        });
+    }
 
-  return sections;
+    return sections;
 };
 
 export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {

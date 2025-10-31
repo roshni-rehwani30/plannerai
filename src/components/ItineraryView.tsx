@@ -14,6 +14,21 @@ interface ItineraryViewProps {
 }
 
 export function ItineraryView({ destination, itinerary, onItineraryChange }: ItineraryViewProps) {
+  const imageHints: { [key: string]: string } = {
+    mountains: "mountains",
+    beach: "beach",
+    city: "city",
+    forest: "forest",
+    desert: "desert",
+    historical: "historical site",
+    adventure: "adventure travel",
+    relaxation: "relaxation spa",
+    honeymoon: "honeymoon couple",
+    cultural: "cultural festival",
+    party: "party travel",
+  }
+  const hint = Object.keys(imageHints).find(key => destination.description.toLowerCase().includes(key)) || 'travel landscape';
+
   return (
     <div className="container py-8">
        <div className="relative h-64 md:h-96 w-full rounded-lg overflow-hidden mb-8 shadow-lg">
@@ -22,7 +37,7 @@ export function ItineraryView({ destination, itinerary, onItineraryChange }: Iti
             alt={`Image of ${destination.name}`}
             fill
             className="object-cover"
-            data-ai-hint="travel landscape"
+            data-ai-hint={hint}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           <div className="absolute bottom-0 left-0 p-8">

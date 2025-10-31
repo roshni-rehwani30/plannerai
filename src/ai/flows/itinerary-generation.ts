@@ -37,13 +37,20 @@ const itineraryPrompt = ai.definePrompt({
   prompt: `You are an expert travel planner specializing in creating detailed weekend itineraries.
 
   Based on the user's preferences, trip type, budget, and desired distance from their location, generate a comprehensive weekend itinerary.
-  The itinerary should include:
-  - Transportation options (air, rail, bus, taxi) with estimated costs.
-  - Accommodation suggestions (hotels, camps, homestays).
-  - Activities and attractions with open and close timings and costs.
-  - Local recommendations for shopping, food, and wellness.
-  - A complete cost breakdown for the trip.
-  - Information presented in the user's preferred language.
+  
+  The output should be a markdown-formatted string. 
+  
+  Please structure the response into the following sections using markdown headers (e.g., "**Section Name:**"):
+  - **Trip Overview:** A brief summary of the trip.
+  - **Transportation:** Transportation options (air, rail, bus, taxi) with estimated costs.
+  - **Accommodation:** Accommodation suggestions (hotels, camps, homestays).
+  - **Day 1:** Detailed plan for Day 1 including activities, attractions with timings, and dining recommendations.
+  - **Day 2:** Detailed plan for Day 2 including activities, attractions with timings, and dining recommendations.
+  - **Day 3:** (Optional) Detailed plan for Day 3 if applicable.
+  - **Other Recommendations:** Include local recommendations for shopping, food, and wellness.
+  - **Budget Breakdown:** A complete cost breakdown for the trip.
+
+  Ensure all information is in the user's preferred language.
 
   User Preferences:
   - Destination: {{{destination}}}
