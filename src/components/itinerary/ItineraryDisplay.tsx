@@ -22,29 +22,32 @@ const sectionKeywords: Record<string, React.ComponentType<{className?: string}>>
   "wellness": Icons.HeartPulse,
   "cost": Icons.CircleDollarSign,
   "budget": Icons.Wallet,
+  "budget breakdown": Icons.Wallet,
   "language": Icons.Languages,
   "itinerary": Icons.Briefcase,
   "day 1": Icons.PersonStanding,
   "day 2": Icons.PersonStanding,
   "day 3": Icons.PersonStanding,
+  "other recommendations": Icons.ShoppingBag,
 };
 
 const parseItinerary = (itineraryText: string): ItinerarySection[] => {
     const sections: ItinerarySection[] = [];
-    const lines = itineraryText.split('\n').filter(line => line.trim() !== '');
+    const lines = itineraryText.split('\n');
     let currentSection: ItinerarySection | null = null;
-    let otherContent = [];
+    let fallbackContent: string[] = [];
 
     for (const line of lines) {
         const trimmedLine = line.trim();
-        const lowerLine = trimmedLine.toLowerCase();
-        
-        const match = lowerLine.match(/^\**(.+?)\**:\s*$/);
+        if (trimmedLine === '') continue;
+
+        const match = trimmedLine.match(/^\s*\**(.+?)\**:\s*$/);
         const headerText = match ? match[1].trim() : null;
         
-        let foundKeyword = null;
+        let foundKeyword: string | null = null;
         if (headerText) {
-            foundKeyword = Object.keys(sectionKeywords).find(keyword => headerText.includes(keyword));
+            const lowerHeaderText = headerText.toLowerCase();
+            foundKeyword = Object.keys(sectionKeywords).find(keyword => lowerHeaderText.includes(keyword)) || null;
         }
 
         if (headerText && foundKeyword) {
@@ -57,9 +60,9 @@ const parseItinerary = (itineraryText: string): ItinerarySection[] => {
                 content: [],
             };
         } else if (currentSection) {
-            currentSection.content.push(trimmedLine.replace(/^- /, ''));
+            if(trimmedLine.length > 0) currentSection.content.push(trimmedLine.replace(/^- /, ''));
         } else {
-            otherContent.push(trimmedLine);
+             if(trimmedLine.length > 0) fallbackContent.push(trimmedLine.replace(/^- /, ''));
         }
     }
 
@@ -67,12 +70,12 @@ const parseItinerary = (itineraryText: string): ItinerarySection[] => {
         sections.push(currentSection);
     }
     
-    // Create a "Trip Overview" if there's content that doesn't fit in other sections
-    if (otherContent.length > 0 && !sections.find(s => s.title.toLowerCase().includes('overview'))) {
+    // If there's content that didn't fit in other sections, and no overview, create one.
+    if (fallbackContent.length > 0 && !sections.find(s => s.title.toLowerCase().includes('overview'))) {
         sections.unshift({
             title: 'Trip Overview',
             icon: Icons.Briefcase,
-            content: otherContent,
+            content: fallbackContent,
         });
     }
 
@@ -99,6 +102,9 @@ export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
   return (
     <Accordion type="multiple" defaultValue={parsedItinerary.map(s => s.title)} className="w-full space-y-4">
       {parsedItinerary.map((section) => {
+        if (section.content.length === 0 || (section.content.length === 1 && section.content[0].trim() === '')) {
+            return null;
+        }
         const Icon = section.icon;
         return (
           <AccordionItem key={section.title} value={section.title} className="border-b-0">
@@ -111,9 +117,9 @@ export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
                 </AccordionTrigger>
                 <AccordionContent>
                     <div className="px-6 pb-6">
-                        <ul className="space-y-2 list-disc pl-5 text-muted-foreground">
+                        <ul className="space-y-3 list-disc pl-5 text-muted-foreground">
                         {section.content.map((item, index) => (
-                            <li key={index} className="prose prose-sm max-w-none">{item}</li>
+                            <li key={index} className="prose prose-sm max-w-none prose-p:my-0 prose-ul:my-0">{item}</li>
                         ))}
                         </ul>
                     </div>
