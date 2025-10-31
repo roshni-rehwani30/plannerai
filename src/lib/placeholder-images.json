@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A beautiful travel landscape",
+      "imageUrl": "https://images.unsplash.com/photo-1636653650166-4f19290e7490?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsYW5kc2NhcGUlMjB0cmF2ZWx8ZW58MHx8fHwxNzYxOTAwNjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "landscape travel"
+    },
+    {
+      "id": "destination1",
+      "description": "Mountain destination",
+      "imageUrl": "https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtb3VudGFpbnN8ZW58MHx8fHwxNzYxODQ5MTk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mountains"
+    },
+    {
+      "id": "destination2",
+      "description": "Beach destination",
+      "imageUrl": "https://images.unsplash.com/photo-1491378630646-3440efa57c3b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiZWFjaHxlbnwwfHx8fDE3NjE5MDM3NzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach"
+    },
+    {
+      "id": "destination3",
+      "description": "City destination",
+      "imageUrl": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaXR5fGVufDB8fHx8MTc2MTg0NDU4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city"
+    },
+    {
+      "id": "destination4",
+      "description": "Forest destination",
+      "imageUrl": "https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmb3Jlc3R8ZW58MHx8fHwxNzYxOTAzNzc0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "forest"
+    }
+  ]
 }
