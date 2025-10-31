@@ -124,7 +124,7 @@ export function DestinationForm({ onPlanTrip, isLoading }: DestinationFormProps)
                 </FormItem>
               )}
             />
-            <Button type="submit" disabled={isLoading} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground h-10">
+            <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-10">
               {isLoading ? (
                 <Icons.Loader className="animate-spin" />
               ) : (
