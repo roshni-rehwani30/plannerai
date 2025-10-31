@@ -26,9 +26,22 @@ export async function getSuggestions(data: DestinationSuggestionInput) {
   }
 }
 
+const itinerarySchema = z.object({
+    destination: z.string(),
+    tripType: z.string(),
+    budget: z.string(),
+    distance: z.string(),
+    userLocation: z.string(),
+    preferredLanguage: z.string(),
+  });
+
 export async function getItinerary(data: ItineraryGenerationInput) {
+  const validatedData = itinerarySchema.safeParse(data);
+  if (!validatedData.success) {
+    return { error: "Invalid input" };
+  }
   try {
-    const result = await generateItinerary(data);
+    const result = await generateItinerary(validatedData.data);
     return { itinerary: result.itinerary };
   } catch (e) {
     console.error(e);
