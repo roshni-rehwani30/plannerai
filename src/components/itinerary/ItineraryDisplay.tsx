@@ -5,6 +5,7 @@ import type { ItinerarySection } from "@/lib/types";
 import { Icons } from "@/components/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { marked } from "marked";
 
 interface ItineraryDisplayProps {
   itinerary: string;
@@ -36,11 +37,21 @@ const parseItinerary = (itineraryText: string): ItinerarySection[] => {
     const lines = itineraryText.split('\n');
     let currentSection: ItinerarySection | null = null;
     let fallbackContent: string[] = [];
+    let contentBuffer: string[] = [];
+
+    const flushContentBuffer = () => {
+        if (contentBuffer.length > 0) {
+            if (currentSection) {
+                currentSection.content.push(contentBuffer.join('\n'));
+            } else {
+                fallbackContent.push(contentBuffer.join('\n'));
+            }
+            contentBuffer = [];
+        }
+    };
 
     for (const line of lines) {
         const trimmedLine = line.trim();
-        if (trimmedLine === '') continue;
-
         const match = trimmedLine.match(/^\s*\**(.+?)\**:\s*$/);
         const headerText = match ? match[1].trim() : null;
         
@@ -51,6 +62,7 @@ const parseItinerary = (itineraryText: string): ItinerarySection[] => {
         }
 
         if (headerText && foundKeyword) {
+            flushContentBuffer();
             if (currentSection) {
                 sections.push(currentSection);
             }
@@ -59,18 +71,16 @@ const parseItinerary = (itineraryText: string): ItinerarySection[] => {
                 icon: sectionKeywords[foundKeyword],
                 content: [],
             };
-        } else if (currentSection) {
-            if(trimmedLine.length > 0) currentSection.content.push(trimmedLine.replace(/^- /, ''));
         } else {
-             if(trimmedLine.length > 0) fallbackContent.push(trimmedLine.replace(/^- /, ''));
+            if(trimmedLine.length > 0) contentBuffer.push(line);
         }
     }
 
+    flushContentBuffer();
     if (currentSection) {
         sections.push(currentSection);
     }
     
-    // If there's content that didn't fit in other sections, and no overview, create one.
     if (fallbackContent.length > 0 && !sections.find(s => s.title.toLowerCase().includes('overview'))) {
         sections.unshift({
             title: 'Trip Overview',
@@ -84,9 +94,22 @@ const parseItinerary = (itineraryText: string): ItinerarySection[] => {
 
 export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
   const [parsedItinerary, setParsedItinerary] = useState<ItinerarySection[]>([]);
+  const [htmlContent, setHtmlContent] = useState<{[key: string]: string}>({});
 
   useEffect(() => {
-    setParsedItinerary(parseItinerary(itinerary));
+    const parsed = parseItinerary(itinerary);
+    setParsedItinerary(parsed);
+    
+    const generateHtml = async () => {
+        const allHtml: {[key: string]: string} = {};
+        for (const section of parsed) {
+            const rawHtml = await marked.parse(section.content.join('\n'));
+            allHtml[section.title] = rawHtml;
+        }
+        setHtmlContent(allHtml);
+    }
+    generateHtml();
+
   }, [itinerary]);
 
   if (parsedItinerary.length === 0) {
@@ -106,6 +129,8 @@ export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
             return null;
         }
         const Icon = section.icon;
+        const sectionHtml = htmlContent[section.title];
+
         return (
           <AccordionItem key={section.title} value={section.title} className="border-b-0">
              <Card className="overflow-hidden">
@@ -117,11 +142,18 @@ export function ItineraryDisplay({ itinerary }: ItineraryDisplayProps) {
                 </AccordionTrigger>
                 <AccordionContent>
                     <div className="px-6 pb-6">
-                        <ul className="space-y-3 list-disc pl-5 text-muted-foreground">
-                        {section.content.map((item, index) => (
-                            <li key={index} className="prose prose-sm max-w-none prose-p:my-0 prose-ul:my-0">{item}</li>
-                        ))}
-                        </ul>
+                        {sectionHtml ? (
+                            <div 
+                                className="prose prose-sm max-w-none text-muted-foreground prose-headings:text-foreground prose-strong:text-foreground"
+                                dangerouslySetInnerHTML={{ __html: sectionHtml }} 
+                            />
+                        ) : (
+                            <ul className="space-y-3 list-disc pl-5 text-muted-foreground">
+                                {section.content.map((item, index) => (
+                                    <li key={index} className="prose prose-sm max-w-none prose-p:my-0 prose-ul:my-0">{item}</li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </AccordionContent>
             </Card>
